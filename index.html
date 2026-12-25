@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSC CGL Tier 2 Mock Tracker — Oliveboard, Testbook &amp; RBE</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom thin scrollbar for table */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 9999px;
+    }
+    .dark .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+    }
+    /* Modal backdrop animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: fadeIn 0.16s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">SSC CGL Tier 2 Mock Tracker</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 flex-wrap">
+            <span>Oliveboard, Testbook &amp; RBE</span>
+            <span class="hidden sm:inline text-slate-300 dark:text-slate-600">•</span>
+            <span class="hidden sm:inline">Paper I: 390 Merit + 60 Computer (Q)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-github-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Host on GitHub</span>
+        </button>
+
+        <div class="relative">
+          <button id="btn-data-menu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Data</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg py-1.5 z-40">
+            <button id="btn-export-json" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-500"></i>
+              Export Backup (JSON)
+            </button>
+            <button id="btn-export-csv" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-500"></i>
+              Export Table (CSV)
+            </button>
+            <label for="input-import-json" class="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-500"></i>
+              Import Backup (JSON)
+            </label>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <button id="btn-clear-all" type="button" class="w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Clear All Mocks
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-scan-header" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Scan Screenshot</span>
+        </button>
+
+        <button id="btn-add-mock" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Log Mock
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Sample Data Banner -->
+    <div id="sample-banner" class="hidden rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+        <i data-lucide="info" class="w-4 h-4 mt-0.5 sm:mt-0 shrink-0 text-amber-600 dark:text-amber-400"></i>
+        <span>Showing <strong>6 sample mocks</strong> (3 Oliveboard, 3 Testbook) to preview the trend line graph. Clear them anytime to start tracking your real scores.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-clear-sample" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">
+          Clear Sample Data
+        </button>
+        <button id="btn-dismiss-sample" type="button" class="p-1 rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-200/60 dark:hover:bg-amber-900/50 transition" aria-label="Dismiss banner">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Platform Filter Tabs & Target Control -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700" role="tablist" aria-label="Platform filter">
+        <button type="button" data-filter="All" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">All Platforms</button>
+        <button type="button" data-filter="Oliveboard" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Oliveboard
+        </button>
+        <button type="button" data-filter="Testbook" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>Testbook
+        </button>
+        <button type="button" data-filter="RBE" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>RBE
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <label for="input-target-score" class="font-medium">Target Score:</label>
+        <input id="input-target-score" type="number" min="0" max="390" step="1" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <span class="text-slate-500">/ 390</span>
+      </div>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Performance metrics">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+          <span>Latest Merit Score</span>
+          <i data-lucide="activity" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <span id="kpi-latest" class="text-2xl sm:text-3xl font-extrabold tabular-nums">—</span>
+          <span class="text-xs text-slate-400 font-medium">/ 390</span>
+        </div>
+        <div id="kpi-latest-delta" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">No mocks logged</div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+          <span>Average Score</span>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-500"></i>
+        </div>
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <span id="kpi-avg" class="text-2xl sm:text-3xl font-extrabold tabular-nums">—</span>
+          <span class="text-xs text-slate-400 font-medium">/ 390</span>
+        </div>
+        <div id="kpi-avg-sub" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">Across filtered mocks</div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+          <span>Personal Best</span>
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <span id="kpi-best" class="text-2xl sm:text-3xl font-extrabold tabular-nums">—</span>
+          <span class="text-xs text-slate-400 font-medium">/ 390</span>
+        </div>
+        <div id="kpi-best-sub" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400 truncate">—</div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+          <span>Mocks Tracked</span>
+          <i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-count" class="text-2xl sm:text-3xl font-extrabold tabular-nums">0</span>
+          <span class="text-xs text-slate-400 font-medium">/ 200 tests</span>
+        </div>
+        <div id="kpi-split" class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">OB: 0 • TB: 0 • RBE: 0</div>
+      </div>
+    </section>
+
+    <!-- Primary Line Graph Card -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold tracking-tight flex items-center gap-2">
+            Marks Progress Trend
+            <span id="chart-badge-mode" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Green = Increase • Red = Decrease</span>
+          </h2>
+          <p id="chart-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Chronological line graph showing exact score rise and drop between mock tests</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="select-chart-metric" aria-label="Select chart metric" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="merit">Merit Total (/390)</option>
+            <option value="maths">Maths (/90)</option>
+            <option value="reasoning">Reasoning (/90)</option>
+            <option value="english">English (/135)</option>
+            <option value="ga">General Awareness (/75)</option>
+            <option value="computer">Computer (/60)</option>
+          </select>
+
+          <div id="chart-mode-wrapper" class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button type="button" data-mode="trend" class="chart-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Up/Down Trend</button>
+            <button type="button" data-mode="compare" class="chart-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Compare Platforms</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chart-container" class="relative h-72 sm:h-80 w-full">
+        <canvas id="marks-line-chart"></canvas>
+      </div>
+      <div id="chart-empty" class="hidden h-72 sm:h-80 flex flex-col items-center justify-center text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-6">
+        <i data-lucide="line-chart" class="w-10 h-10 text-slate-300 dark:text-slate-700 mb-3"></i>
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No mock tests to plot yet</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Log your first Oliveboard or Testbook Tier 2 mock to see your score trend line.</p>
+        <button id="btn-empty-add" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log First Mock
+        </button>
+      </div>
+
+      <!-- Legend Summary Footer -->
+      <div id="chart-footer-legend" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-4 flex-wrap" id="legend-items"></div>
+        <div id="net-progress-stat" class="font-semibold tabular-nums"></div>
+      </div>
+    </section>
+
+    <!-- Sectional Averages -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold tracking-tight">Section-wise Average Breakdown</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Official Tier 2 Paper I (+3 / -1)</span>
+      </div>
+      <div id="sectional-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- Mock Test History Table -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold tracking-tight">Mock Test History</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Change (Δ) compares each test to the previous test chronologically within the current view</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:flex-initial">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="input-search" type="text" placeholder="Search mock name or notes..." class="w-full sm:w-56 pl-8 pr-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="select-sort" aria-label="Sort mocks" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="date-desc">Date (Newest first)</option>
+            <option value="date-asc">Date (Oldest first)</option>
+            <option value="merit-desc">Score (Highest first)</option>
+            <option value="merit-asc">Score (Lowest first)</option>
+            <option value="name-asc">Name (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <th class="px-4 py-3">Date</th>
+              <th class="px-3 py-3">Platform</th>
+              <th class="px-3 py-3">Mock Test</th>
+              <th class="px-3 py-3 text-right">Maths<span class="block text-[10px] font-normal normal-case text-slate-400">/90</span></th>
+              <th class="px-3 py-3 text-right">Reas.<span class="block text-[10px] font-normal normal-case text-slate-400">/90</span></th>
+              <th class="px-3 py-3 text-right">Eng.<span class="block text-[10px] font-normal normal-case text-slate-400">/135</span></th>
+              <th class="px-3 py-3 text-right">GA<span class="block text-[10px] font-normal normal-case text-slate-400">/75</span></th>
+              <th class="px-3 py-3 text-right">Comp (Q)<span class="block text-[10px] font-normal normal-case text-slate-400">/60</span></th>
+              <th class="px-3 py-3 text-right">Merit<span class="block text-[10px] font-normal normal-case text-slate-400">/390</span></th>
+              <th class="px-3 py-3 text-right">Change (Δ)</th>
+              <th class="px-3 py-3 text-right">%ile</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mock-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+      <div id="table-empty" class="hidden py-10 px-4 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        No matching mock tests found.
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    All marks are saved locally in your browser (<code class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[11px]">localStorage</code>). Use <strong>Data → Export Backup (JSON)</strong> to back up across devices.
+  </footer>
+
+  <!-- Add / Edit Mock Modal -->
+  <div id="mock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="animate-modal w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-base font-bold">Log New Tier 2 Mock</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Marking scheme: +3 correct, −1 wrong, 0 unattempted</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="mock-form" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="field-id" />
+
+        <!-- Screenshot OCR Auto-Fill -->
+        <div class="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/20 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="scan-text" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-emerald-950 dark:text-emerald-200">Auto-Fill from Score Screenshot (OCR)</div>
+                <div class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">Upload, drag &amp; drop, or press <kbd class="px-1 py-0.5 rounded bg-white/80 dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 font-mono text-[10px]">Ctrl+V</kbd> to read marks privately in your browser</div>
+              </div>
+            </div>
+            <label for="input-screenshot" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+              Choose Image
+            </label>
+            <input id="input-screenshot" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <label class="flex items-center gap-2 text-[11px]"><input id="ocr-combine" type="checkbox"> The images I pick are parts of one mock (leave unticked for one mock per image)</label>
+          <div id="ocr-dropzone" class="rounded-lg border-2 border-dashed border-emerald-300/90 dark:border-emerald-700/80 bg-white/70 dark:bg-slate-900/60 p-3 text-center transition">
+            <div id="ocr-placeholder" class="text-[11px] text-slate-500 dark:text-slate-400">
+              Drop your Oliveboard, Testbook, or RBE result screenshot here (PNG, JPG, WebP)
+            </div>
+            <div id="ocr-preview-wrap" class="hidden flex items-center gap-3 text-left">
+              <img id="ocr-preview-img" src="" alt="Screenshot preview" class="w-20 h-14 object-cover rounded-md border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100" />
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="ocr-status" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">Ready</span>
+                  <button id="btn-ocr-clear" type="button" class="text-[11px] font-medium text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 shrink-0">Clear</button>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div id="ocr-progress-bar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <div id="ocr-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+              </div>
+            </div>
+          </div>
+
+          <details id="ocr-raw-details" class="hidden text-[11px]">
+            <summary class="cursor-pointer font-semibold text-emerald-800 dark:text-emerald-300 hover:underline select-none">View / edit extracted text &amp; re-parse</summary>
+            <div class="mt-2 space-y-1.5">
+              <textarea id="ocr-raw-text" rows="4" class="w-full px-2.5 py-2 rounded-lg text-[11px] font-mono border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <div class="flex justify-end">
+                <button id="btn-ocr-reparse" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Re-parse Text into Fields</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Platform, Name, Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="field-platform" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Platform *</label>
+            <select id="field-platform" required class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Oliveboard">Oliveboard</option>
+              <option value="Testbook">Testbook</option>
+              <option value="RBE">RBE</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="field-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Mock Test Name *</label>
+            <input id="field-name" type="text" required maxlength="80" placeholder="e.g., OB Live Mock #5 or TB Full Test 14" class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="field-date" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Date Taken *</label>
+            <input id="field-date" type="date" required class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-percentile" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Percentile (Optional)</label>
+            <input id="field-percentile" type="number" min="0" max="100" step="any" placeholder="e.g., 94.5" class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-accuracy" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Accuracy % (Optional)</label>
+            <input id="field-accuracy" type="number" min="0" max="100" step="any" placeholder="e.g., 88.2" class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Entry Mode Switch -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Section Scores</span>
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button type="button" data-entry-mode="direct" class="entry-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Direct Marks</button>
+            <button type="button" data-entry-mode="cw" class="entry-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">Correct / Wrong Calc</button>
+          </div>
+        </div>
+
+        <!-- Direct Marks Inputs -->
+        <div id="entry-direct-panel" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label for="field-maths" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Maths <span class="text-slate-400 font-normal">/90</span></label>
+            <input id="field-maths" type="number" min="-30" max="90" step="1" class="score-input w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-reasoning" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Reasoning <span class="text-slate-400 font-normal">/90</span></label>
+            <input id="field-reasoning" type="number" min="-30" max="90" step="1" class="score-input w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-english" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">English <span class="text-slate-400 font-normal">/135</span></label>
+            <input id="field-english" type="number" min="-45" max="135" step="1" class="score-input w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-ga" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">GA <span class="text-slate-400 font-normal">/75</span></label>
+            <input id="field-ga" type="number" min="-25" max="75" step="1" class="score-input w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label for="field-computer" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Computer <span class="text-slate-400 font-normal">/60</span></label>
+            <input id="field-computer" type="number" min="-20" max="60" step="1" class="score-input w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Correct / Wrong Calculator Inputs -->
+        <div id="entry-cw-panel" class="hidden space-y-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-3">
+          <div class="grid grid-cols-12 gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-1">
+            <div class="col-span-5">Section (Max Q)</div>
+            <div class="col-span-2 text-center">Correct</div>
+            <div class="col-span-2 text-center">Wrong</div>
+            <div class="col-span-3 text-right">Marks (+3/−1)</div>
+          </div>
+          <div id="cw-rows" class="space-y-2"></div>
+        </div>
+
+        <!-- Live Calculation Summary -->
+        <div class="rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 p-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div>
+            <div class="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">Section I (M+R)</div>
+            <div id="preview-sec1" class="text-base font-bold tabular-nums text-indigo-950 dark:text-indigo-100">0 / 180</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">Section II (E+GA)</div>
+            <div id="preview-sec2" class="text-base font-bold tabular-nums text-indigo-950 dark:text-indigo-100">0 / 210</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">Merit Total</div>
+            <div id="preview-merit" class="text-base font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">0 / 390</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Computer (Qual.)</div>
+            <div id="preview-comp" class="text-base font-bold tabular-nums text-slate-800 dark:text-slate-200">0 / 60</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="field-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Notes / Weak Topics (Optional)</label>
+          <textarea id="field-notes" rows="2" maxlength="300" placeholder="e.g., Silly errors in Trigonometry, time crunch in Reasoning puzzles..." class="w-full px-3 py-2 rounded-lg text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+        </div>
+
+        <p id="form-error" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">Save Mock Test</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Delete / Clear) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-sm font-bold">Confirm Action</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Pages Hosting Guide Modal -->
+  <div id="github-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="animate-modal w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5"></i>
+          Host This Website Free on GitHub Pages
+        </h3>
+        <button id="btn-close-github" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close GitHub guide">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside">
+        <li>Create a new public repository on <strong>github.com</strong> named <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">ssc-cgl-mock-tracker</code>.</li>
+        <li>Click <strong>Add file → Upload files</strong> and upload this single HTML file renamed to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">index.html</code>. Commit changes.</li>
+        <li>Go to repository <strong>Settings → Pages</strong>. Under <strong>Branch</strong>, select <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">main</code> and folder <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">/ (root)</code>, then click <strong>Save</strong>.</li>
+        <li>After ~1 minute, your tracker will be live at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">https://&lt;your-username&gt;.github.io/ssc-cgl-mock-tracker/</code>.</li>
+      </ol>
+      <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="btn-download-index" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          Download as index.html
+        </button>
+        <button id="btn-done-github" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ssc_cgl_t2_mocks_v1';
+      const MAX_MOCKS = 200;
+      const SETTINGS_KEY = 'ssc_cgl_t2_settings_v1';
+
+      const SECTIONS = [
+        { key: 'maths', label: 'Maths', fullLabel: 'Mathematical Abilities', maxQ: 30, maxMarks: 90, minMarks: -30, color: '#6366f1' },
+        { key: 'reasoning', label: 'Reasoning', fullLabel: 'Reasoning & Gen. Intel.', maxQ: 30, maxMarks: 90, minMarks: -30, color: '#8b5cf6' },
+        { key: 'english', label: 'English', fullLabel: 'English Language', maxQ: 45, maxMarks: 135, minMarks: -45, color: '#0ea5e9' },
+        { key: 'ga', label: 'GA', fullLabel: 'General Awareness', maxQ: 25, maxMarks: 75, minMarks: -25, color: '#f59e0b' },
+        { key: 'computer', label: 'Computer', fullLabel: 'Computer Knowledge (Q)', maxQ: 20, maxMarks: 60, minMarks: -20, color: '#10b981' }
+      ];
+
+      const METRIC_META = {
+        merit: { label: 'Merit Total', max: 390, min: -130 },
+        maths: { label: 'Maths', max: 90, min: -30 },
+        reasoning: { label: 'Reasoning', max: 90, min: -30 },
+        english: { label: 'English', max: 135, min: -45 },
+        ga: { label: 'General Awareness', max: 75, min: -25 },
+        computer: { label: 'Computer (Qual.)', max: 60, min: -20 }
+      };
+
+      const SAMPLE_MOCKS = [
+        {
+          id: 'sample-1',
+          platform: 'Testbook',
+          name: 'TB Full Test #1 (Demo)',
+          date: '2026-12-02',
+          maths: 69,
+          reasoning: 74,
+          english: 102,
+          ga: 34,
+          computer: 38,
+          percentile: 81.4,
+          accuracy: 83.5,
+          notes: 'Sample entry: slow in Mensuration & weak current affairs.',
+          isSample: true
+        },
+        {
+          id: 'sample-2',
+          platform: 'Oliveboard',
+          name: 'OB Live Mock #1 (Demo)',
+          date: '2026-12-06',
+          maths: 72,
+          reasoning: 77,
+          english: 108,
+          ga: 39,
+          computer: 42,
+          percentile: 86.2,
+          accuracy: 86.1,
+          notes: 'Sample entry: improved English reading comprehension.',
+          isSample: true
+        },
+        {
+          id: 'sample-3',
+          platform: 'Testbook',
+          name: 'TB Full Test #2 (Demo)',
+          date: '2026-12-10',
+          maths: 66,
+          reasoning: 71,
+          english: 105,
+          ga: 36,
+          computer: 40,
+          percentile: 79.8,
+          accuracy: 80.9,
+          notes: 'Sample entry: dip due to 6 wrong guesses in Maths & Reasoning.',
+          isSample: true
+        },
+        {
+          id: 'sample-4',
+          platform: 'Oliveboard',
+          name: 'OB Live Mock #2 (Demo)',
+          date: '2026-12-14',
+          maths: 76,
+          reasoning: 80,
+          english: 112,
+          ga: 42,
+          computer: 45,
+          percentile: 91.5,
+          accuracy: 89.4,
+          notes: 'Sample entry: cleaner accuracy in Section I.',
+          isSample: true
+        },
+        {
+          id: 'sample-5',
+          platform: 'Testbook',
+          name: 'TB Full Test #3 (Demo)',
+          date: '2026-12-18',
+          maths: 75,
+          reasoning: 76,
+          english: 114,
+          ga: 38,
+          computer: 44,
+          percentile: 89.7,
+          accuracy: 88.0,
+          notes: 'Sample entry: strong English score, slight dip in GA.',
+          isSample: true
+        },
+        {
+          id: 'sample-6',
+          platform: 'Oliveboard',
+          name: 'OB Live Mock #3 (Demo)',
+          date: '2026-12-22',
+          maths: 81,
+          reasoning: 82,
+          english: 117,
+          ga: 45,
+          computer: 48,
+          percentile: 95.3,
+          accuracy: 91.8,
+          notes: 'Sample entry: personal best across both platforms.',
+          isSample: true
+        }
+      ];
+
+      // Safe localStorage helpers
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) { /* ignore */ }
+      }
+
+      // App state
+      let state = {
+        mocks: [],
+        platformFilter: 'All',
+        chartMetric: 'merit',
+        chartMode: 'trend', // 'trend' | 'compare'
+        search: '',
+        sort: 'date-desc',
+        targetScore: 330,
+        darkMode: false,
+        bannerDismissed: false,
+        entryMode: 'direct'
+      };
+
+      let lineChart = null;
+      let pendingConfirmCallback = null;
+
+      function loadState() {
+        const savedSettings = safeGet(SETTINGS_KEY);
+        if (savedSettings) {
+          try {
+            const parsed = JSON.parse(savedSettings);
+            if (typeof parsed.targetScore === 'number' && !Number.isNaN(parsed.targetScore)) {
+              state.targetScore = Math.max(0, Math.min(390, Math.round(parsed.targetScore)));
+            }
+            if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
+            if (typeof parsed.bannerDismissed === 'boolean') state.bannerDismissed = parsed.bannerDismissed;
+          } catch (e) { /* ignore */ }
+        }
+
+        const savedMocks = safeGet(STORAGE_KEY);
+        if (savedMocks !== null) {
+          try {
+            const parsed = JSON.parse(savedMocks);
+            if (Array.isArray(parsed)) {
+              state.mocks = parsed.map(normalizeMock).filter(Boolean);
+            }
+          } catch (e) {
+            state.mocks = [];
+          }
+        } else {
+          state.mocks = [];
+        }
+      }
+
+      function saveMocks() {
+        safeSet(STORAGE_KEY, JSON.stringify(state.mocks));
+      }
+
+      function saveSettings() {
+        safeSet(SETTINGS_KEY, JSON.stringify({
+          targetScore: state.targetScore,
+          darkMode: state.darkMode,
+          bannerDismissed: state.bannerDismissed
+        }));
+      }
+
+      function normalizeMock(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const platform = raw.platform === 'Oliveboard' ? 'Oliveboard' : (raw.platform === 'RBE' ? 'RBE' : 'Testbook');
+        const maths = clampInt(raw.maths, -30, 90, 0);
+        const reasoning = clampInt(raw.reasoning, -30, 90, 0);
+        const english = clampInt(raw.english, -45, 135, 0);
+        const ga = clampInt(raw.ga, -25, 75, 0);
+        const computer = clampInt(raw.computer, -20, 60, 0);
+        return {
+          id: String(raw.id || ('m-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
+          platform,
+          name: String(raw.name || 'Untitled Mock').slice(0, 80),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(raw.date || '') ? raw.date : todayISO(),
+          maths,
+          reasoning,
+          english,
+          ga,
+          computer,
+          percentile: raw.percentile === '' || raw.percentile === null || raw.percentile === undefined ? null : clampFloat(raw.percentile, 0, 100),
+          accuracy: raw.accuracy === '' || raw.accuracy === null || raw.accuracy === undefined ? null : clampFloat(raw.accuracy, 0, 100),
+          notes: String(raw.notes || '').slice(0, 300),
+          isSample: Boolean(raw.isSample)
+        };
+      }
+
+      function clampInt(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, Math.round(n)));
+      }
+
+      function clampFloat(val, min, max) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return null;
+        return Math.max(min, Math.min(max, Math.round(n * 100) / 100));
+      }
+
+      function getMerit(m) {
+        return m.maths + m.reasoning + m.english + m.ga;
+      }
+
+      function getMetricValue(m, metric) {
+        if (metric === 'merit') return getMerit(m);
+        return m[metric];
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const da = String(d.getDate()).padStart(2, '0');
+        return `${y}-${mo}-${da}`;
+      }
+
+      function formatDateShort(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${d} ${months[m - 1]}`;
+      }
+
+      function formatDateFull(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${d} ${months[m - 1]} ${y}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getChronologicalFiltered() {
+        const base = state.platformFilter === 'All'
+          ? [...state.mocks]
+          : state.mocks.filter(m => m.platform === state.platformFilter);
+
+        base.sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return a.id.localeCompare(b.id);
+        });
+
+        // Compute merit delta against previous mock in chronological order
+        return base.map((m, idx) => {
+          const merit = getMerit(m);
+          const prevMerit = idx > 0 ? getMerit(base[idx - 1]) : null;
+          return {
+            ...m,
+            merit,
+            delta: prevMerit !== null ? merit - prevMerit : null
+          };
+        });
+      }
+
+      // Theme
+      function applyTheme() {
+        const html = document.documentElement;
+        if (state.darkMode) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+        const icon = document.getElementById('theme-icon');
+        if (icon) {
+          icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Toast notifications
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const styles = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+          : 'bg-emerald-600 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-200 ${styles}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      // Render all views
+      function renderAll() {
+        const chrono = getChronologicalFiltered();
+        renderBanner();
+        renderFilterTabs();
+        renderKPIs(chrono);
+        renderChart(chrono);
+        renderSectionalCards(chrono);
+        renderTable(chrono);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderBanner() {
+        const hasSample = state.mocks.some(m => m.isSample);
+        const banner = document.getElementById('sample-banner');
+        if (hasSample && !state.bannerDismissed) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderFilterTabs() {
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+          const active = btn.dataset.filter === state.platformFilter;
+          btn.className = active
+            ? 'filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+
+        const modeWrapper = document.getElementById('chart-mode-wrapper');
+        if (state.platformFilter === 'All') {
+          modeWrapper.classList.remove('hidden');
+        } else {
+          modeWrapper.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === state.chartMode;
+          btn.className = active
+            ? 'chart-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'chart-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+      }
+
+      function renderKPIs(chrono) {
+        const latestEl = document.getElementById('kpi-latest');
+        const deltaEl = document.getElementById('kpi-latest-delta');
+        const avgEl = document.getElementById('kpi-avg');
+        const avgSubEl = document.getElementById('kpi-avg-sub');
+        const bestEl = document.getElementById('kpi-best');
+        const bestSubEl = document.getElementById('kpi-best-sub');
+        const countEl = document.getElementById('kpi-count');
+        const splitEl = document.getElementById('kpi-split');
+
+        const obCount = state.mocks.filter(m => m.platform === 'Oliveboard').length;
+        const tbCount = state.mocks.filter(m => m.platform === 'Testbook').length;
+        const rbeCount = state.mocks.filter(m => m.platform === 'RBE').length;
+        countEl.textContent = String(chrono.length);
+        splitEl.textContent = state.platformFilter === 'All'
+          ? `OB: ${obCount} • TB: ${tbCount} • RBE: ${rbeCount}`
+          : `Showing ${state.platformFilter} (${state.mocks.length}/${MAX_MOCKS} total)`;
+
+        if (chrono.length === 0) {
+          latestEl.textContent = '—';
+          deltaEl.textContent = 'No mocks logged';
+          deltaEl.className = 'mt-2 text-xs font-medium text-slate-500 dark:text-slate-400';
+          avgEl.textContent = '—';
+          avgSubEl.textContent = 'Log mocks to calculate';
+          bestEl.textContent = '—';
+          bestSubEl.textContent = '—';
+          return;
+        }
+
+        const latest = chrono[chrono.length - 1];
+        latestEl.textContent = String(latest.merit);
+        if (latest.delta === null) {
+          deltaEl.textContent = `First mock • ${formatDateShort(latest.date)}`;
+          deltaEl.className = 'mt-2 text-xs font-medium text-slate-500 dark:text-slate-400';
+        } else if (latest.delta > 0) {
+          deltaEl.textContent = `▲ +${latest.delta} vs previous mock`;
+          deltaEl.className = 'mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+        } else if (latest.delta < 0) {
+          deltaEl.textContent = `▼ ${latest.delta} vs previous mock`;
+          deltaEl.className = 'mt-2 text-xs font-semibold text-rose-600 dark:text-rose-400';
+        } else {
+          deltaEl.textContent = `— No change vs previous mock`;
+          deltaEl.className = 'mt-2 text-xs font-medium text-slate-500 dark:text-slate-400';
+        }
+
+        const sum = chrono.reduce((acc, m) => acc + m.merit, 0);
+        const avg = sum / chrono.length;
+        avgEl.textContent = avg.toFixed(1);
+        const pctOfTarget = state.targetScore > 0 ? Math.round((avg / state.targetScore) * 100) : 0;
+        const diffTarget = avg - state.targetScore;
+        avgSubEl.textContent = diffTarget >= 0
+          ? `${diffTarget.toFixed(1)} above target (${state.targetScore})`
+          : `${Math.abs(diffTarget).toFixed(1)} below target (${pctOfTarget}%)`;
+
+        let best = chrono[0];
+        for (const m of chrono) {
+          if (m.merit > best.merit) best = m;
+        }
+        bestEl.textContent = String(best.merit);
+        bestSubEl.textContent = `${best.platform} • ${best.name}`;
+      }
+
+      let viewSize = 0, viewPage = 0; // 0 = all; page 0 = newest
+      function pageOf(list) {
+        const pages = viewSize ? Math.max(1, Math.ceil(list.length / viewSize)) : 1;
+        viewPage = Math.min(viewPage, pages - 1);
+        const end = list.length - viewPage * viewSize;
+        const shown = viewSize ? list.slice(Math.max(0, end - viewSize), end) : list;
+        const info = document.getElementById('view-info');
+        if (info) {
+          info.textContent = shown.length ? `Showing ${end - shown.length + 1}–${end} of ${list.length}` : 'No mocks';
+          document.getElementById('view-older').disabled = viewPage >= pages - 1;
+          document.getElementById('view-newer').disabled = viewPage === 0;
+        }
+        return shown;
+      }
+      function addViewControls() {
+        const bar = document.createElement('div');
+        bar.className = 'flex flex-wrap items-center gap-2 text-xs font-semibold';
+        const btn = 'px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 disabled:opacity-40';
+        bar.innerHTML = `<label>Show <select id="view-size" class="${btn} bg-white dark:bg-slate-800"><option value="0">All mocks</option></select></label>
+          <button id="view-older" type="button" class="${btn}">← Older</button><button id="view-newer" type="button" class="${btn}">Newer →</button><span id="view-info"></span>`;
+        document.getElementById('select-chart-metric').closest('section').before(bar);
+        const sel = document.getElementById('view-size');
+        for (let n = 10; n <= 150; n += 10) sel.add(new Option(`${n} mocks`, n));
+        sel.onchange = () => { viewSize = Number(sel.value); viewPage = 0; renderAll(); };
+        document.getElementById('view-older').onclick = () => { viewPage++; renderAll(); };
+        document.getElementById('view-newer').onclick = () => { viewPage--; renderAll(); };
+      }
+
+      function renderChart(chrono) {
+        chrono = pageOf(chrono);
+        renderPercentile(chrono);
+        const container = document.getElementById('chart-container');
+        const emptyEl = document.getElementById('chart-empty');
+        const badgeMode = document.getElementById('chart-badge-mode');
+        const legendItems = document.getElementById('legend-items');
+        const netStat = document.getElementById('net-progress-stat');
+
+        if (chrono.length === 0) {
+          container.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          legendItems.innerHTML = '';
+          netStat.textContent = '';
+          if (lineChart) { lineChart.destroy(); lineChart = null; }
+          return;
+        }
+
+        container.classList.remove('hidden');
+        emptyEl.classList.add('hidden');
+
+        const metric = state.chartMetric;
+        const meta = METRIC_META[metric];
+        const isDark = state.darkMode;
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(100, 116, 139, 0.14)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+        const showCompare = state.platformFilter === 'All' && state.chartMode === 'compare';
+
+        // Calculate net change (last - first)
+        const firstVal = getMetricValue(chrono[0], metric);
+        const lastVal = getMetricValue(chrono[chrono.length - 1], metric);
+        const netDelta = lastVal - firstVal;
+        if (chrono.length >= 2) {
+          const sign = netDelta > 0 ? '+' : '';
+          netStat.textContent = `Net change: ${sign}${netDelta} marks (${firstVal} → ${lastVal})`;
+          netStat.className = netDelta > 0
+            ? 'font-semibold tabular-nums text-emerald-600 dark:text-emerald-400'
+            : netDelta < 0
+            ? 'font-semibold tabular-nums text-rose-600 dark:text-rose-400'
+            : 'font-semibold tabular-nums text-slate-500 dark:text-slate-400';
+        } else {
+          netStat.textContent = 'Add 2+ mocks to track increase/decrease trend';
+          netStat.className = 'font-medium text-slate-500 dark:text-slate-400';
+        }
+
+        const labels = chrono.map(m => `${formatDateShort(m.date)} • ${m.platform === 'Oliveboard' ? 'OB' : (m.platform === 'RBE' ? 'RBE' : 'TB')}`);
+        const datasets = [];
+        const allValues = chrono.map(m => getMetricValue(m, metric));
+
+        const ptRadius = chrono.length > 60 ? 2.5 : (chrono.length > 25 ? 4 : 5.5);
+        const lineWidth = chrono.length > 60 ? 2 : 2.5;
+
+        if (showCompare) {
+          badgeMode.textContent = 'Oliveboard vs Testbook vs RBE';
+          legendItems.innerHTML = `
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-500 inline-block rounded"></span>Oliveboard</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-indigo-500 inline-block rounded"></span>Testbook</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-500 inline-block rounded"></span>RBE</span>
+            ${metric === 'merit' ? `<span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-rose-400 inline-block"></span>Target (${state.targetScore})</span>` : ''}
+          `;
+
+          const obData = chrono.map(m => m.platform === 'Oliveboard' ? getMetricValue(m, metric) : null);
+          const tbData = chrono.map(m => m.platform === 'Testbook' ? getMetricValue(m, metric) : null);
+          const rbeData = chrono.map(m => m.platform === 'RBE' ? getMetricValue(m, metric) : null);
+
+          datasets.push({
+            label: 'Oliveboard',
+            data: obData,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            pointBackgroundColor: '#10b981',
+            pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+            pointBorderWidth: chrono.length > 60 ? 1 : 2,
+            pointRadius: ptRadius,
+            pointHoverRadius: 7,
+            borderWidth: lineWidth,
+            tension: 0.25,
+            spanGaps: true
+          });
+
+          datasets.push({
+            label: 'Testbook',
+            data: tbData,
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99, 102, 241, 0.12)',
+            pointBackgroundColor: '#6366f1',
+            pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+            pointBorderWidth: chrono.length > 60 ? 1 : 2,
+            pointRadius: ptRadius,
+            pointHoverRadius: 7,
+            borderWidth: lineWidth,
+            tension: 0.25,
+            spanGaps: true
+          });
+
+          datasets.push({
+            label: 'RBE',
+            data: rbeData,
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+            pointBackgroundColor: '#f59e0b',
+            pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+            pointBorderWidth: chrono.length > 60 ? 1 : 2,
+            pointRadius: ptRadius,
+            pointHoverRadius: 7,
+            borderWidth: lineWidth,
+            tension: 0.25,
+            spanGaps: true
+          });
+        } else {
+          badgeMode.textContent = 'Green = Increase • Red = Decrease';
+          legendItems.innerHTML = `
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-500 inline-block rounded"></span>Marks Increased</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block rounded"></span>Marks Decreased</span>
+            ${metric === 'merit' ? `<span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-amber-500 inline-block"></span>Target (${state.targetScore})</span>` : ''}
+          `;
+
+          const pointColors = allValues.map((v, i) => {
+            if (i === 0) return '#6366f1';
+            if (v > allValues[i - 1]) return '#10b981';
+            if (v < allValues[i - 1]) return '#ef4444';
+            return '#64748b';
+          });
+
+          datasets.push({
+            label: meta.label,
+            data: allValues,
+            borderColor: '#6366f1',
+            borderWidth: chrono.length > 60 ? 2 : 3,
+            tension: 0.18,
+            fill: {
+              target: 'origin',
+              above: isDark ? 'rgba(99, 102, 241, 0.09)' : 'rgba(99, 102, 241, 0.06)'
+            },
+            pointBackgroundColor: pointColors,
+            pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+            pointBorderWidth: chrono.length > 60 ? 1 : 2,
+            pointRadius: ptRadius,
+            pointHoverRadius: 8,
+            segment: {
+              borderColor: ctx => {
+                const y0 = ctx.p0.parsed.y;
+                const y1 = ctx.p1.parsed.y;
+                if (y1 > y0) return '#10b981';
+                if (y1 < y0) return '#ef4444';
+                return '#64748b';
+              }
+            }
+          });
+        }
+
+        // Optional Target Line for Merit Total
+        if (metric === 'merit' && state.targetScore > 0) {
+          datasets.push({
+            label: `Target (${state.targetScore})`,
+            data: chrono.map(() => state.targetScore),
+            borderColor: showCompare ? '#fb7185' : '#f59e0b',
+            borderWidth: 1.75,
+            borderDash: [6, 6],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            fill: false
+          });
+        }
+
+        // Smart Y-axis bounds so fluctuations are clearly visible
+        const minVal = Math.min(...allValues, metric === 'merit' ? state.targetScore : Infinity);
+        const maxVal = Math.max(...allValues, metric === 'merit' ? state.targetScore : -Infinity);
+        const pad = Math.max(5, Math.round((maxVal - minVal) * 0.18));
+        const step = meta.max >= 100 ? 10 : 5;
+        const yMin = Math.max(meta.min, Math.floor((minVal - pad) / step) * step);
+        const yMax = Math.min(meta.max, Math.ceil((maxVal + pad) / step) * step);
+
+        if (lineChart) {
+          lineChart.destroy();
+        }
+
+        const ctx = document.getElementById('marks-line-chart').getContext('2d');
+        lineChart = new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: isDark ? '#1e293b' : '#0f172a',
+                titleColor: '#f8fafc',
+                bodyColor: '#e2e8f0',
+                padding: 12,
+                cornerRadius: 10,
+                displayColors: false,
+                filter: item => !item.dataset.label.startsWith('Target'),
+                callbacks: {
+                  title: items => {
+                    if (!items.length) return '';
+                    const m = chrono[items[0].dataIndex];
+                    return `${m.name} (${m.platform})`;
+                  },
+                  label: item => {
+                    const idx = item.dataIndex;
+                    const m = chrono[idx];
+                    const val = item.parsed.y;
+                    let deltaText = '';
+                    if (showCompare) {
+                      // Compare to previous mock of the SAME platform
+                      let prevSame = null;
+                      for (let j = idx - 1; j >= 0; j--) {
+                        if (chrono[j].platform === m.platform) {
+                          prevSame = getMetricValue(chrono[j], metric);
+                          break;
+                        }
+                      }
+                      if (prevSame !== null) {
+                        const d = val - prevSame;
+                        deltaText = d > 0 ? ` (▲ +${d} vs prev ${m.platform})` : d < 0 ? ` (▼ ${d} vs prev ${m.platform})` : ` (— 0 vs prev ${m.platform})`;
+                      }
+                    } else if (idx > 0) {
+                      const prev = allValues[idx - 1];
+                      const d = val - prev;
+                      deltaText = d > 0 ? ` (▲ +${d})` : d < 0 ? ` (▼ ${d})` : ` (— 0)`;
+                    }
+                    const lines = [
+                      `${meta.label}: ${val} / ${meta.max}${deltaText}`,
+                      `Date: ${formatDateFull(m.date)}`
+                    ];
+                    if (m.percentile !== null) lines.push(`Percentile: ${m.percentile}%`);
+                    if (m.accuracy !== null) lines.push(`Accuracy: ${m.accuracy}%`);
+                    return lines;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor, drawTicks: false },
+                ticks: { color: tickColor, font: { size: 11, weight: '500' }, maxRotation: 35, autoSkip: true, maxTicksLimit: 12 },
+                border: { display: false }
+              },
+              y: {
+                min: yMin,
+                max: Math.max(yMin + 10, yMax),
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 11, weight: '500' } },
+                border: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function renderSectionalCards(chrono) {
+        const container = document.getElementById('sectional-cards');
+        container.innerHTML = SECTIONS.map(sec => {
+          const avg = chrono.length > 0
+            ? chrono.reduce((sum, m) => sum + m[sec.key], 0) / chrono.length
+            : null;
+          const pct = avg !== null ? Math.max(0, Math.min(100, (avg / sec.maxMarks) * 100)) : 0;
+          return `
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 p-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <span>${sec.label}</span>
+                <span class="text-[11px] font-medium text-slate-400">${avg !== null ? pct.toFixed(0) + '%' : '—'}</span>
+              </div>
+              <div class="mt-1.5 flex items-baseline gap-1 tabular-nums">
+                <span class="text-lg font-extrabold">${avg !== null ? avg.toFixed(1) : '—'}</span>
+                <span class="text-[11px] text-slate-400">/ ${sec.maxMarks}</span>
+              </div>
+              <div class="mt-2 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background-color:${sec.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTable(chrono) {
+        const tbody = document.getElementById('mock-table-body');
+        const emptyEl = document.getElementById('table-empty');
+        const query = state.search.trim().toLowerCase();
+
+        let rows = (query ? chrono : pageOf(chrono)).filter(m => {
+          if (!query) return true;
+          return m.name.toLowerCase().includes(query)
+            || m.platform.toLowerCase().includes(query)
+            || (m.notes && m.notes.toLowerCase().includes(query));
+        });
+
+        rows.sort((a, b) => {
+          switch (state.sort) {
+            case 'date-asc':
+              return a.date !== b.date ? a.date.localeCompare(b.date) : a.id.localeCompare(b.id);
+            case 'merit-desc':
+              return b.merit - a.merit;
+            case 'merit-asc':
+              return a.merit - b.merit;
+            case 'name-asc':
+              return a.name.localeCompare(b.name);
+            case 'date-desc':
+            default:
+              return a.date !== b.date ? b.date.localeCompare(a.date) : b.id.localeCompare(a.id);
+          }
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        tbody.innerHTML = rows.map(m => {
+          const badgeClass = m.platform === 'Oliveboard'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70'
+            : m.platform === 'RBE'
+            ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70'
+            : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/70';
+
+          let deltaHtml = '<span class="text-slate-400">—</span>';
+          if (m.delta !== null) {
+            if (m.delta > 0) {
+              deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 tabular-nums">▲ +${m.delta}</span>`;
+            } else if (m.delta < 0) {
+              deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 tabular-nums">▼ ${m.delta}</span>`;
+            } else {
+              deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 tabular-nums">0</span>`;
+            }
+          }
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+              <td class="px-4 py-3 whitespace-nowrap text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">${formatDateFull(m.date)}</td>
+              <td class="px-3 py-3 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${m.platform === 'Oliveboard' ? 'bg-emerald-500' : (m.platform === 'RBE' ? 'bg-amber-500' : 'bg-indigo-500')}"></span>
+                  ${m.platform}
+                </span>
+              </td>
+              <td class="px-3 py-3 max-w-[220px]">
+                <div class="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+                ${m.notes ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5" title="${escapeHtml(m.notes)}">${escapeHtml(m.notes)}</div>` : ''}
+              </td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs sm:text-sm">${m.maths}</td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs sm:text-sm">${m.reasoning}</td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs sm:text-sm">${m.english}</td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs sm:text-sm">${m.ga}</td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs sm:text-sm text-slate-500 dark:text-slate-400">${m.computer}</td>
+              <td class="px-3 py-3 text-right tabular-nums font-extrabold text-sm text-slate-900 dark:text-white">${m.merit}</td>
+              <td class="px-3 py-3 text-right whitespace-nowrap">${deltaHtml}</td>
+              <td class="px-3 py-3 text-right tabular-nums text-xs text-slate-600 dark:text-slate-400">${m.percentile !== null ? m.percentile.toFixed(1) + '%' : '—'}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" aria-label="Edit mock">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" aria-label="Delete mock">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Build Correct/Wrong calculator rows once
+      function buildCwRows() {
+        const container = document.getElementById('cw-rows');
+        container.innerHTML = SECTIONS.map(sec => `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-5 text-xs font-semibold text-slate-700 dark:text-slate-200">${sec.label} <span class="text-slate-400 font-normal">(${sec.maxQ} Q)</span></div>
+            <div class="col-span-2">
+              <input type="number" min="0" max="${sec.maxQ}" step="1" data-cw-sec="${sec.key}" data-cw-type="c" placeholder="0" class="cw-input w-full px-2 py-1.5 text-center rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="col-span-2">
+              <input type="number" min="0" max="${sec.maxQ}" step="1" data-cw-sec="${sec.key}" data-cw-type="w" placeholder="0" class="cw-input w-full px-2 py-1.5 text-center rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div id="cw-result-${sec.key}" class="col-span-3 text-right text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200">0 / ${sec.maxMarks}</div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.cw-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            syncCwToDirect();
+            updateModalPreview();
+          });
+        });
+      }
+
+      function syncCwToDirect() {
+        SECTIONS.forEach(sec => {
+          const cVal = Number(document.querySelector(`[data-cw-sec="${sec.key}"][data-cw-type="c"]`).value) || 0;
+          const wVal = Number(document.querySelector(`[data-cw-sec="${sec.key}"][data-cw-type="w"]`).value) || 0;
+          const marks = Math.round(cVal) * 3 - Math.round(wVal);
+          const resEl = document.getElementById(`cw-result-${sec.key}`);
+          if (cVal + wVal > sec.maxQ) {
+            resEl.textContent = `Max ${sec.maxQ} Q!`;
+            resEl.className = 'col-span-3 text-right text-xs font-bold tabular-nums text-rose-600 dark:text-rose-400';
+          } else {
+            resEl.textContent = `${marks} / ${sec.maxMarks}`;
+            resEl.className = 'col-span-3 text-right text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200';
+          }
+          document.getElementById(`field-${sec.key}`).value = marks;
+        });
+      }
+
+      function setEntryMode(mode) {
+        state.entryMode = mode;
+        const directPanel = document.getElementById('entry-direct-panel');
+        const cwPanel = document.getElementById('entry-cw-panel');
+        if (mode === 'cw') {
+          directPanel.classList.add('hidden');
+          cwPanel.classList.remove('hidden');
+        } else {
+          cwPanel.classList.add('hidden');
+          directPanel.classList.remove('hidden');
+        }
+        document.querySelectorAll('.entry-mode-btn').forEach(btn => {
+          const active = btn.dataset.entryMode === mode;
+          btn.className = active
+            ? 'entry-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'entry-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+      }
+
+      function updateModalPreview() {
+        const maths = Number(document.getElementById('field-maths').value) || 0;
+        const reasoning = Number(document.getElementById('field-reasoning').value) || 0;
+        const english = Number(document.getElementById('field-english').value) || 0;
+        const ga = Number(document.getElementById('field-ga').value) || 0;
+        const computer = Number(document.getElementById('field-computer').value) || 0;
+
+        document.getElementById('preview-sec1').textContent = `${maths + reasoning} / 180`;
+        document.getElementById('preview-sec2').textContent = `${english + ga} / 210`;
+        document.getElementById('preview-merit').textContent = `${maths + reasoning + english + ga} / 390`;
+        document.getElementById('preview-comp').textContent = `${computer} / 60`;
+      }
+
+      function openMockModal(editMock = null) {
+        const modal = document.getElementById('mock-modal');
+        const errEl = document.getElementById('form-error');
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        setEntryMode('direct');
+        resetOcrPanel();
+        document.querySelectorAll('.cw-input').forEach(i => { i.value = ''; });
+        SECTIONS.forEach(sec => {
+          const resEl = document.getElementById(`cw-result-${sec.key}`);
+          if (resEl) {
+            resEl.textContent = `0 / ${sec.maxMarks}`;
+            resEl.className = 'col-span-3 text-right text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200';
+          }
+        });
+
+        if (editMock) {
+          document.getElementById('modal-title').textContent = 'Edit Tier 2 Mock';
+          document.getElementById('field-id').value = editMock.id;
+          document.getElementById('field-platform').value = editMock.platform;
+          document.getElementById('field-name').value = editMock.name;
+          document.getElementById('field-date').value = editMock.date;
+          document.getElementById('field-maths').value = editMock.maths;
+          document.getElementById('field-reasoning').value = editMock.reasoning;
+          document.getElementById('field-english').value = editMock.english;
+          document.getElementById('field-ga').value = editMock.ga;
+          document.getElementById('field-computer').value = editMock.computer;
+          document.getElementById('field-percentile').value = editMock.percentile !== null ? editMock.percentile : '';
+          document.getElementById('field-accuracy').value = editMock.accuracy !== null ? editMock.accuracy : '';
+          document.getElementById('field-notes').value = editMock.notes || '';
+        } else {
+          document.getElementById('modal-title').textContent = 'Log New Tier 2 Mock';
+          document.getElementById('field-id').value = '';
+          document.getElementById('field-platform').value = state.platformFilter === 'All' ? 'Oliveboard' : state.platformFilter;
+          document.getElementById('field-name').value = '';
+          document.getElementById('field-date').value = todayISO();
+          document.getElementById('field-maths').value = '';
+          document.getElementById('field-reasoning').value = '';
+          document.getElementById('field-english').value = '';
+          document.getElementById('field-ga').value = '';
+          document.getElementById('field-computer').value = '';
+          document.getElementById('field-percentile').value = '';
+          document.getElementById('field-accuracy').value = '';
+          document.getElementById('field-notes').value = '';
+        }
+
+        updateModalPreview();
+        modal.classList.remove('hidden');
+        document.getElementById('field-name').focus();
+      }
+
+      function closeMockModal() {
+        shotQueue = []; shotRun++;
+        document.getElementById('mock-modal').classList.add('hidden');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        const data = JSON.stringify({ exportedAt: new Date().toISOString(), mocks: state.mocks }, null, 2);
+        downloadFile(data, `ssc-cgl-tier2-mocks-${todayISO()}.json`, 'application/json');
+        showToast('Backup exported as JSON');
+      }
+
+      function exportCSV() {
+        const chrono = getChronologicalFiltered();
+        if (chrono.length === 0) {
+          showToast('No mocks to export', 'error');
+          return;
+        }
+        const headers = ['Date', 'Platform', 'Mock Name', 'Maths (/90)', 'Reasoning (/90)', 'English (/135)', 'GA (/75)', 'Computer (/60)', 'Merit (/390)', 'Change', 'Percentile', 'Accuracy', 'Notes'];
+        const csvCell = v => {
+          const s = v === null || v === undefined ? '' : String(v);
+          return `"${s.replace(/"/g, '""')}"`;
+        };
+        const lines = [headers.map(csvCell).join(',')];
+        chrono.forEach(m => {
+          lines.push([
+            m.date, m.platform, m.name, m.maths, m.reasoning, m.english, m.ga, m.computer,
+            m.merit, m.delta === null ? '' : m.delta,
+            m.percentile === null ? '' : m.percentile,
+            m.accuracy === null ? '' : m.accuracy,
+            m.notes
+          ].map(csvCell).join(','));
+        });
+        downloadFile(lines.join('\n'), `ssc-cgl-tier2-mocks-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+        showToast('Table exported as CSV');
+      }
+
+      function importJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.mocks) ? parsed.mocks : null);
+            if (!list) throw new Error('Invalid format');
+            const cleaned = list.map(normalizeMock).filter(Boolean).slice(0, MAX_MOCKS);
+            const merged = new Map(state.mocks.filter(m => !m.isSample).map(m => [m.id, m]));
+            cleaned.forEach(m => merged.set(m.id, m));
+            state.mocks = [...merged.values()].slice(0, MAX_MOCKS);
+            saveMocks();
+            renderAll();
+            const truncated = list.length > MAX_MOCKS ? ` (capped at ${MAX_MOCKS})` : '';
+            showToast(`Imported ${cleaned.length} mock test${cleaned.length === 1 ? '' : 's'}${truncated}`);
+          } catch (e) {
+            showToast('Invalid JSON backup file', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Screenshot OCR helpers (Tesseract.js client-side)
+      let ocrPreviewUrl = null;
+      let ocrRunning = false;
+
+      function resetOcrPanel() {
+        if (ocrPreviewUrl) {
+          URL.revokeObjectURL(ocrPreviewUrl);
+          ocrPreviewUrl = null;
+        }
+        const img = document.getElementById('ocr-preview-img');
+        if (img) img.src = '';
+        document.getElementById('ocr-placeholder').classList.remove('hidden');
+        document.getElementById('ocr-preview-wrap').classList.add('hidden');
+        document.getElementById('ocr-raw-details').classList.add('hidden');
+        document.getElementById('ocr-raw-text').value = '';
+        document.getElementById('ocr-status').textContent = 'Ready';
+        document.getElementById('ocr-summary').textContent = '';
+        document.getElementById('ocr-progress-bar').style.width = '0%';
+        document.getElementById('input-screenshot').value = '';
+      }
+
+      function normalizeOcrText(raw) {
+        return String(raw || '')
+          .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/[|]/g, '/')
+          .replace(/\u00a0/g, ' ')
+          .replace(/[ \t]+/g, ' ');
+      }
+
+      function extractScoreNear(lines, keywordRegex, maxMarks, minMarks) {
+        for (let i = 0; i < lines.length; i++) {
+          if (!keywordRegex.test(lines[i])) continue;
+          // Search current line and the next 2 lines for a score pattern
+          const section = /math|quant|reasoning|intelligence|english|comprehension|general\s*(awareness|knowledge)|computer/gi;
+          if ((lines[i].match(section) || []).length > 1 && !/general\s*intelligence|english\s*(language\s*)?(and\s*)?comprehension|quant|math.*abilit/i.test(lines[i])) continue;
+          let windowText = lines[i];
+          for (let j = i + 1; j <= i + 2 && lines[j] && !lines[j].match(section); j++) windowText += ' ' + lines[j];
+          // 1. Explicit fraction matching maxMarks: e.g. "72 / 90" or "-3/90" or "72.0 / 90"
+          const fracRe = new RegExp('(-?\\d{1,3}(?:\\.\\d{1,2})?)\\s*(?:/|out\\s*of)\\s*' + maxMarks + '\\b', 'i');
+          const fracMatch = windowText.match(fracRe);
+          if (fracMatch) {
+            const val = Math.round(Number(fracMatch[1]));
+            if (Number.isFinite(val) && val >= minMarks && val <= maxMarks) return val;
+          }
+        }
+        return null;
+      }
+
+      // Clean up dark or coloured screenshots before reading them
+      function cleanImage(img, k, blackWhite) {
+        const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+        const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+        let sum = 0; for (let i = 0; i < a.length; i += 4) sum += Math.max(a[i], a[i+1], a[i+2]);
+        const dark = sum / (a.length / 4) < 128;
+        for (let i = 0; i < a.length; i += 4) {
+          const r = a[i], g = a[i+1], b = a[i+2], hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+          const v = blackWhite ? ((dark ? hi > 110 && !(hi - lo > 35 && b > r) : .3*r + .59*g + .11*b < 165) ? 0 : 255) : (dark ? 255 - hi : hi);
+          a[i] = a[i+1] = a[i+2] = v;
+        }
+        x.putImageData(d, 0, 0); return c;
+      }
+      async function readScorecard(worker, file) {
+        const img = await createImageBitmap(file), k = Math.min(3, Math.max(1, 2800 / img.width));
+        await worker.setParameters({ tessedit_pageseg_mode: '6' });
+        const { data } = await worker.recognize(cleanImage(img, k, false));
+        let text = data.text || '';
+        // Testbook: the score column sits off the row line, so read it on its own
+        const score = (data.words || []).find(w => /^score$/i.test(w.text)), att = (data.words || []).find(w => /^attempted$/i.test(w.text));
+        if (score && att && /accuracy/i.test(text) && att.bbox.x0 > score.bbox.x0) {
+          const left = Math.max(0, score.bbox.x0 - 20 * k), width = att.bbox.x0 - left - 15 * k;
+          const full = cleanImage(img, k, true), col = document.createElement('canvas');
+          col.width = width; col.height = full.height;
+          col.getContext('2d').drawImage(full, left, 0, width, full.height, 0, 0, width, full.height);
+          text += '\n=== score column ===\n' + (await worker.recognize(col)).data.text;
+        }
+        return text;
+      }
+
+      // Known table layouts. Returns null for anything else.
+      function parseTable(text) {
+        const out = { platform: null, maths: null, reasoning: null, english: null, ga: null, computer: null, percentile: null, accuracy: null, total: null };
+        const keys = ['maths', 'reasoning', 'english', 'ga', 'computer'], max = [90, 90, 135, 75, 60];
+        const put = (i, v) => { if (Number.isFinite(v) && v <= max[i] && v >= -max[i] / 3) out[keys[i]] = v; };
+        const column = text.split('=== score column ===')[1];
+        if (column) {
+          out.platform = 'Testbook';
+          const pairs = [...column.matchAll(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+          if (pairs.length === 6 && pairs[5][1] === 390 && [0, 1, 2, 3].every(i => pairs[i][1] === max[i])) {
+            pairs.slice(0, 5).forEach((p, i) => put(i, p[0])); out.total = pairs[5][0];
+          } else {
+            [2, 3, 4].forEach(i => { const hit = pairs.filter(p => p[1] === max[i]); if (hit.length === 1) put(i, hit[0][0]); });
+          }
+          const acc = text.match(/\/\s*150\b[^%\n]*?(\d{1,3}\.\d+)\s*%/); if (acc) out.accuracy = Number(acc[1]);
+          return out;
+        }
+        if (!/C\s*\/\s*W|Top Score/i.test(text)) return null;
+        out.platform = 'Oliveboard';
+        const thirty = [];
+        for (const line of text.split('\n')) {
+          const q = line.match(/(\d+)\s*\/\s*(30|45|25|20)\b(.*)/);
+          if (!q) continue;
+          const cw = q[3].match(/^\D{0,4}?(\d+)\s*[\/:]\s*(\d+)/);
+          const decimals = (line.match(/-?\d+\.\d\d(?!\d)/g) || []).map(Number);
+          let v = null;
+          if (cw && Number(cw[1]) + Number(cw[2]) === Number(q[1])) v = 3 * Number(cw[1]) - Number(cw[2]);
+          else if (decimals.length >= 2) v = decimals[0];
+          if (q[2] === '30') thirty.push(v); else if (v !== null) put({ 45: 2, 25: 3, 20: 4 }[q[2]], v);
+        }
+        if (thirty.length === 2) thirty.forEach((v, i) => { if (v !== null) put(i, v); });
+        const totalLine = text.split('\n').find(l => /\/\s*130\b/.test(l) && /390/.test(l));
+        const own = totalLine && totalLine.match(/(-?\d+\.\d\d)\s*\/\s*390/);
+        if (own) out.total = Number(own[1]);
+        const rank = [...text.matchAll(/(\d+)\s*\/\s*(\d{4,})/g)][0];
+        const shown = totalLine && totalLine.match(/390\s+\d+\s+(\d{1,2}\.\d)\b/);
+        if (rank && Number(rank[1]) <= Number(rank[2])) out.percentile = Math.round((1 - rank[1] / rank[2]) * 1000) / 10;
+        if (shown && (out.percentile === null || Math.abs(out.percentile - shown[1]) < 0.2)) out.percentile = Number(shown[1]);
+        return out;
+      }
+
+      let percentileChart = null;
+      function renderPercentile(list) {
+        let box = document.getElementById('pct-box');
+        if (!box) {
+          box = document.createElement('section'); box.id = 'pct-box';
+          box.className = 'rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm';
+          box.innerHTML = '<h2 class="text-base font-bold">Percentile tracker</h2><p id="pct-stats" class="text-xs my-2"></p><div style="position:relative;height:260px"><canvas></canvas></div>';
+          document.getElementById('select-chart-metric').closest('section').after(box);
+        }
+        const rows = list.filter(m => m.percentile !== null && m.percentile !== undefined);
+        const last = rows[rows.length - 1], prev = rows.filter(m => last && m.platform === last.platform).slice(-2, -1)[0];
+        const diff = prev ? Math.round((last.percentile - prev.percentile) * 100) / 100 : null;
+        document.getElementById('pct-stats').textContent = !last ? 'Add a percentile to a mock to start this graph.' :
+          `Latest ${last.percentile} (${last.platform})${diff === null ? '' : diff > 0 ? `, ▲ ${diff}` : diff < 0 ? `, ▼ ${-diff}` : ', no change'} • Best ${Math.max(...rows.map(m => m.percentile))} • Average ${(rows.reduce((t, m) => t + m.percentile, 0) / rows.length).toFixed(1)}`;
+        if (percentileChart) percentileChart.destroy();
+        percentileChart = null;
+        if (!window.Chart || !rows.length) return;
+        percentileChart = new Chart(box.querySelector('canvas'), {
+          type: 'line',
+          data: { labels: rows.map(m => formatDateShort(m.date)), datasets: [['Oliveboard', '#3b82f6'], ['Testbook', '#ec4899'], ['RBE', '#f59e0b']]
+            .filter(([p]) => rows.some(m => m.platform === p))
+            .map(([p, c]) => ({ label: p, borderColor: c, backgroundColor: c, spanGaps: true, data: rows.map(m => m.platform === p ? m.percentile : null) })) },
+          options: { maintainAspectRatio: false, animation: false, scales: { y: { suggestedMin: 50, max: 100, grid: { color: 'rgba(128,128,128,.2)' } } } }
+        });
+      }
+
+      function parseScorecardText(rawText) {
+        const table = parseTable(rawText);
+        if (table) return table;
+        const cleaned = normalizeOcrText(rawText);
+        const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const fullLower = cleaned.toLowerCase();
+
+        const result = {
+          platform: null,
+          maths: null,
+          reasoning: null,
+          english: null,
+          ga: null,
+          computer: null,
+          percentile: null,
+          accuracy: null
+        };
+
+        // Detect platform
+        if (/olive\s*board|\bob\s+(?:live|mock|full)\b/.test(fullLower)) {
+          result.platform = 'Oliveboard';
+        } else if (/test\s*book|\btb\s+(?:live|mock|full)\b/.test(fullLower)) {
+          result.platform = 'Testbook';
+        } else if (/\brbe\b|revolution\s*by\s*education/.test(fullLower)) {
+          result.platform = 'RBE';
+        }
+
+        // Extract SSC CGL Tier 2 section scores
+        result.maths = extractScoreNear(lines, /(?:mathematical|mathematics|maths?|quant(?:itative)?\s*aptitude|quant)\b/i, 90, -30);
+        result.reasoning = extractScoreNear(lines, /(?:reasoning|general\s*intelligence|logical\s*reasoning|\bgi\b)/i, 90, -30);
+        result.english = extractScoreNear(lines, /(?:english|comprehension)/i, 135, -45);
+        result.ga = extractScoreNear(lines, /(?:general\s*awareness|general\s*knowledge|\bga\b|\bgk\b|current\s*affairs)/i, 75, -25);
+        result.computer = extractScoreNear(lines, /(?:computer|\bckt\b)/i, 60, -20);
+
+        // Extract Percentile
+        const pctMatch1 = cleaned.match(/percentile[^\d]{0,18}(\d{1,3}(?:\.\d{1,2})?)\s*%?/i);
+        const pctMatch2 = cleaned.match(/(\d{1,3}(?:\.\d{1,2})?)\s*%\s*ile/i);
+        const pctRaw = pctMatch1 ? pctMatch1[1] : (pctMatch2 ? pctMatch2[1] : null);
+        if (pctRaw !== null) {
+          const p = clampFloat(pctRaw, 0, 100);
+          if (p !== null) result.percentile = p;
+        }
+
+        // Extract Accuracy
+        const accMatch = cleaned.match(/accuracy[^\d]{0,18}(\d{1,3}(?:\.\d{1,2})?)\s*%?/i);
+        if (accMatch) {
+          const a = clampFloat(accMatch[1], 0, 100);
+          if (a !== null) result.accuracy = a;
+        }
+
+        return result;
+      }
+
+      function applyParsedScores(parsed) {
+        const foundLabels = [];
+        setEntryMode('direct');
+
+        if (parsed.platform) {
+          document.getElementById('field-platform').value = parsed.platform;
+          foundLabels.push(parsed.platform);
+        }
+        for (const sec of SECTIONS) {
+          if (parsed[sec.key] !== null) {
+            document.getElementById(`field-${sec.key}`).value = parsed[sec.key];
+            foundLabels.push(`${sec.label}: ${parsed[sec.key]}`);
+          }
+        }
+        if (parsed.percentile !== null) {
+          document.getElementById('field-percentile').value = parsed.percentile;
+          foundLabels.push(`%ile: ${parsed.percentile}`);
+        }
+        if (parsed.accuracy !== null) {
+          document.getElementById('field-accuracy').value = parsed.accuracy;
+          foundLabels.push(`Acc: ${parsed.accuracy}%`);
+        }
+
+        updateModalPreview();
+        const got = ['maths', 'reasoning', 'english', 'ga'].map(k => parsed[k]);
+        const sumNote = parsed.total === undefined || parsed.total === null || got.includes(null) ? '' :
+          got.reduce((a, b) => a + b, 0) === parsed.total ? ` ✓ Sections add up to the screenshot total, ${parsed.total}.` : ` ⚠ Sections do NOT add up to the screenshot total, ${parsed.total}.`;
+
+        const summaryEl = document.getElementById('ocr-summary');
+        const secCount = SECTIONS.filter(sec => parsed[sec.key] !== null).length;
+        if (foundLabels.length > 0) {
+          summaryEl.textContent = `Auto-filled ${secCount}/5 sections (${foundLabels.join(' • ')}). Verify before saving.${sumNote}`;
+          summaryEl.className = 'text-[11px] font-medium text-emerald-700 dark:text-emerald-300';
+          showToast(`Read ${secCount}/5 section scores — please double-check!`);
+        } else {
+          summaryEl.textContent = 'Could not auto-match scores. Open "View / edit extracted text" below to check or type values.';
+          summaryEl.className = 'text-[11px] font-medium text-amber-700 dark:text-amber-300';
+          showToast('No exact scores detected — check extracted text', 'info');
+        }
+      }
+
+      async function handleScreenshotFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file (PNG, JPG, WebP)', 'error');
+          return;
+        }
+        if (ocrRunning) {
+          showToast('Already scanning an image — please wait', 'info');
+          return;
+        }
+
+        // Preview image immediately
+        if (ocrPreviewUrl) URL.revokeObjectURL(ocrPreviewUrl);
+        ocrPreviewUrl = URL.createObjectURL(file);
+        document.getElementById('ocr-preview-img').src = ocrPreviewUrl;
+        document.getElementById('ocr-placeholder').classList.add('hidden');
+        document.getElementById('ocr-preview-wrap').classList.remove('hidden');
+        document.getElementById('ocr-raw-details').classList.add('hidden');
+        document.getElementById('ocr-summary').textContent = '';
+
+        const statusEl = document.getElementById('ocr-status');
+        const barEl = document.getElementById('ocr-progress-bar');
+
+        if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
+          statusEl.textContent = 'OCR library unavailable';
+          barEl.style.width = '0%';
+          document.getElementById('ocr-summary').textContent = 'Could not load the OCR engine. Check your internet connection or enter marks manually.';
+          document.getElementById('ocr-summary').className = 'text-[11px] font-medium text-rose-600 dark:text-rose-400';
+          showToast('OCR engine failed to load — check connection', 'error');
+          return;
+        }
+
+        ocrRunning = true;
+        statusEl.textContent = 'Loading OCR engine...';
+        barEl.style.width = '8%';
+
+        let worker = null;
+        try {
+          worker = await window.Tesseract.createWorker('eng', 1, {
+            logger: m => {
+              if (!m) return;
+              if (m.status === 'recognizing text') {
+                const pct = Math.max(15, Math.min(98, Math.round((m.progress || 0) * 100)));
+                statusEl.textContent = `Reading screenshot... ${pct}%`;
+                barEl.style.width = pct + '%';
+              } else if (m.status) {
+                statusEl.textContent = m.status.charAt(0).toUpperCase() + m.status.slice(1) + '...';
+              }
+            }
+          });
+          const rawText = await readScorecard(worker, file);
+          barEl.style.width = '100%';
+          statusEl.textContent = 'Scan complete';
+
+          document.getElementById('ocr-raw-text').value = rawText;
+          document.getElementById('ocr-raw-details').classList.remove('hidden');
+
+          const parsed = parseScorecardText(rawText);
+          applyParsedScores(parsed);
+        } catch (err) {
+          statusEl.textContent = 'Scan failed';
+          barEl.style.width = '0%';
+          document.getElementById('ocr-summary').textContent = 'Unable to read this screenshot. Try a clearer cropped image of the scorecard table, or enter marks manually.';
+          document.getElementById('ocr-summary').className = 'text-[11px] font-medium text-rose-600 dark:text-rose-400';
+          showToast('Screenshot scan failed', 'error');
+        } finally {
+          if (worker) {
+            try { await worker.terminate(); } catch (e) { /* ignore */ }
+          }
+          ocrRunning = false;
+        }
+      }
+
+      // Several screenshots: one combined mock, or a queue reviewed one by one
+      let shotQueue = [], shotRun = 0, shotNo = 0, shotTotal = 0;
+      async function handleShots(list) {
+        const files = [...list].filter(f => f.type.startsWith('image/'));
+        if (!files.length || ocrRunning) { showToast(ocrRunning ? 'Still reading, please wait' : 'Please choose image files', 'info'); return; }
+        const combine = document.getElementById('ocr-combine').checked;
+        shotQueue = combine ? [] : files.slice(1);
+        shotNo = 1; shotTotal = combine ? 1 : files.length;
+        await readShots(combine ? files : files.slice(0, 1));
+      }
+      async function readShots(files) {
+        const run = shotRun, save = document.querySelector('#mock-form [type="submit"]');
+        if (shotTotal > 1) document.getElementById('modal-title').textContent = `Screenshot ${shotNo} of ${shotTotal}: check and save`;
+        if (save) save.disabled = true;
+        for (const f of files) { if (run !== shotRun) break; await handleScreenshotFile(f); }
+        if (save) save.disabled = false;
+      }
+
+      // Wire up events
+      function bindEvents() {
+        addViewControls();
+        document.getElementById('btn-add-mock').addEventListener('click', () => openMockModal(null));
+        document.getElementById('btn-scan-header').addEventListener('click', () => {
+          openMockModal(null);
+          document.getElementById('ocr-dropzone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // Screenshot OCR file upload, drag-drop, clear, re-parse, clipboard paste
+        document.getElementById('input-screenshot').addEventListener('change', e => {
+          handleShots(e.target.files);
+          e.target.value = '';
+        });
+        document.getElementById('btn-ocr-clear').addEventListener('click', resetOcrPanel);
+        document.getElementById('btn-ocr-reparse').addEventListener('click', () => {
+          const text = document.getElementById('ocr-raw-text').value;
+          applyParsedScores(parseScorecardText(text));
+        });
+
+        const dropzone = document.getElementById('ocr-dropzone');
+        ['dragenter', 'dragover'].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40');
+          });
+        });
+        dropzone.addEventListener('drop', e => {
+          if (e.dataTransfer) handleShots(e.dataTransfer.files);
+        });
+
+        // Allow Ctrl+V / Cmd+V screenshot paste while the Log Mock modal is open
+        document.addEventListener('paste', e => {
+          const modalOpen = !document.getElementById('mock-modal').classList.contains('hidden');
+          if (!modalOpen || !e.clipboardData) return;
+          const items = e.clipboardData.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+              const file = item.getAsFile();
+              if (file) {
+                e.preventDefault();
+                handleScreenshotFile(file);
+                break;
+              }
+            }
+          }
+        });
+        document.getElementById('btn-empty-add').addEventListener('click', () => openMockModal(null));
+        document.getElementById('btn-close-modal').addEventListener('click', closeMockModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeMockModal);
+
+        // Close modals on backdrop click
+        document.getElementById('mock-modal').addEventListener('click', e => {
+          if (e.target.id === 'mock-modal') closeMockModal();
+        });
+        document.getElementById('confirm-modal').addEventListener('click', e => {
+          if (e.target.id === 'confirm-modal') closeConfirm();
+        });
+        document.getElementById('github-modal').addEventListener('click', e => {
+          if (e.target.id === 'github-modal') document.getElementById('github-modal').classList.add('hidden');
+        });
+
+        // Confirm modal buttons
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+          closeConfirm();
+        });
+
+        // GitHub guide modal
+        document.getElementById('btn-github-guide').addEventListener('click', () => {
+          document.getElementById('github-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-github').addEventListener('click', () => {
+          document.getElementById('github-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-done-github').addEventListener('click', () => {
+          document.getElementById('github-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-download-index').addEventListener('click', () => {
+          const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          downloadFile(docHtml, 'index.html', 'text/html;charset=utf-8');
+          showToast('Downloaded index.html for GitHub Pages');
+        });
+
+        // Data dropdown menu
+        const dataBtn = document.getElementById('btn-data-menu');
+        const dataMenu = document.getElementById('data-menu-dropdown');
+        dataBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          dataMenu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => dataMenu.classList.add('hidden'));
+        document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('input-import-json').addEventListener('change', e => {
+          importJSON(e.target.files[0]);
+          e.target.value = '';
+        });
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+          openConfirm('Clear All Mock Tests?', 'This will permanently remove all logged mocks from this browser. Consider exporting a JSON backup first.', () => {
+            state.mocks = [];
+            saveMocks();
+            renderAll();
+            showToast('All mocks cleared', 'info');
+          });
+        });
+
+        // Sample banner
+        document.getElementById('btn-clear-sample').addEventListener('click', () => {
+          openConfirm('Clear Sample Data?', 'Removes only the 6 demo mocks so you can start logging your own Oliveboard and Testbook scores.', () => {
+            state.mocks = state.mocks.filter(m => !m.isSample);
+            saveMocks();
+            renderAll();
+            showToast('Sample data cleared — ready for your real scores!');
+          });
+        });
+        document.getElementById('btn-dismiss-sample').addEventListener('click', () => {
+          state.bannerDismissed = true;
+          saveSettings();
+          renderBanner();
+        });
+
+        // Theme toggle
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          saveSettings();
+          applyTheme();
+          renderChart(getChronologicalFiltered());
+        });
+
+        // Platform filter tabs
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.platformFilter = btn.dataset.filter;
+            renderAll();
+          });
+        });
+
+        // Chart metric & mode
+        document.getElementById('select-chart-metric').addEventListener('change', e => {
+          state.chartMetric = e.target.value;
+          renderChart(getChronologicalFiltered());
+        });
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.chartMode = btn.dataset.mode;
+            renderFilterTabs();
+            renderChart(getChronologicalFiltered());
+          });
+        });
+
+        // Target score
+        const targetInput = document.getElementById('input-target-score');
+        targetInput.value = state.targetScore;
+        targetInput.addEventListener('input', () => {
+          const val = Number(targetInput.value);
+          if (Number.isFinite(val)) {
+            state.targetScore = Math.max(0, Math.min(390, Math.round(val)));
+            saveSettings();
+            const chrono = getChronologicalFiltered();
+            renderKPIs(chrono);
+            renderChart(chrono);
+          }
+        });
+
+        // Search & Sort
+        document.getElementById('input-search').addEventListener('input', e => {
+          state.search = e.target.value;
+          renderTable(getChronologicalFiltered());
+          if (window.lucide) lucide.createIcons();
+        });
+        document.getElementById('select-sort').addEventListener('change', e => {
+          state.sort = e.target.value;
+          renderTable(getChronologicalFiltered());
+          if (window.lucide) lucide.createIcons();
+        });
+
+        // Table Edit / Delete delegation
+        document.getElementById('mock-table-body').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const mock = state.mocks.find(m => m.id === id);
+          if (!mock) return;
+          if (action === 'edit') {
+            openMockModal(mock);
+          } else if (action === 'delete') {
+            openConfirm('Delete Mock Test?', `Remove "${mock.name}" (${mock.platform}) from your tracker?`, () => {
+              state.mocks = state.mocks.filter(m => m.id !== id);
+              saveMocks();
+              renderAll();
+              showToast('Mock test deleted', 'info');
+            });
+          }
+        });
+
+        // Entry mode toggles
+        document.querySelectorAll('.entry-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => setEntryMode(btn.dataset.entryMode));
+        });
+
+        // Direct score inputs live preview
+        document.querySelectorAll('.score-input').forEach(inp => {
+          inp.addEventListener('input', updateModalPreview);
+        });
+
+        // Form submit
+        document.getElementById('mock-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const errEl = document.getElementById('form-error');
+          errEl.classList.add('hidden');
+
+          const id = document.getElementById('field-id').value;
+          const platform = document.getElementById('field-platform').value;
+          const name = document.getElementById('field-name').value.trim();
+          const date = document.getElementById('field-date').value;
+          const pctRaw = document.getElementById('field-percentile').value.trim();
+          const accRaw = document.getElementById('field-accuracy').value.trim();
+          const notes = document.getElementById('field-notes').value.trim();
+
+          if (!name) {
+            errEl.textContent = 'Please enter a mock test name.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            errEl.textContent = 'Please select a valid date.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          // Validate Correct/Wrong counts if in calculator mode
+          if (state.entryMode === 'cw') {
+            for (const sec of SECTIONS) {
+              const cVal = Number(document.querySelector(`[data-cw-sec="${sec.key}"][data-cw-type="c"]`).value) || 0;
+              const wVal = Number(document.querySelector(`[data-cw-sec="${sec.key}"][data-cw-type="w"]`).value) || 0;
+              if (cVal < 0 || wVal < 0) {
+                errEl.textContent = `${sec.label}: Correct and Wrong counts cannot be negative.`;
+                errEl.classList.remove('hidden');
+                return;
+              }
+              if (cVal + wVal > sec.maxQ) {
+                errEl.textContent = `${sec.label}: Correct (${cVal}) + Wrong (${wVal}) exceeds ${sec.maxQ} questions.`;
+                errEl.classList.remove('hidden');
+                return;
+              }
+            }
+            syncCwToDirect();
+          }
+
+          const scores = {};
+          for (const sec of SECTIONS) {
+            const rawVal = document.getElementById(`field-${sec.key}`).value.trim();
+            if (rawVal === '') {
+              errEl.textContent = `Enter ${sec.label} marks (type 0 if you scored zero).`;
+              errEl.classList.remove('hidden');
+              return;
+            }
+            const val = Number(rawVal);
+            if (!Number.isFinite(val) || val < sec.minMarks || val > sec.maxMarks) {
+              errEl.textContent = `${sec.label} marks must be between ${sec.minMarks} and ${sec.maxMarks}.`;
+              errEl.classList.remove('hidden');
+              return;
+            }
+            scores[sec.key] = Math.round(val);
+          }
+
+          const percentile = pctRaw === '' ? null : clampFloat(pctRaw, 0, 100);
+          const accuracy = accRaw === '' ? null : clampFloat(accRaw, 0, 100);
+
+          if (id) {
+            const idx = state.mocks.findIndex(m => m.id === id);
+            if (idx !== -1) {
+              state.mocks[idx] = {
+                id,
+                platform,
+                name,
+                date,
+                ...scores,
+                percentile,
+                accuracy,
+                notes,
+                isSample: false
+              };
+              showToast('Mock test updated');
+            }
+          } else {
+            if (state.mocks.length >= MAX_MOCKS) {
+              errEl.textContent = `Maximum limit of ${MAX_MOCKS} mocks reached. Delete an older mock or export a backup first.`;
+              errEl.classList.remove('hidden');
+              return;
+            }
+            state.mocks.push({
+              id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              platform,
+              name,
+              date,
+              ...scores,
+              percentile,
+              accuracy,
+              notes,
+              isSample: false
+            });
+            showToast('New mock test logged!');
+          }
+
+          saveMocks();
+          const rest = shotQueue;
+          closeMockModal();
+          renderAll();
+          if (rest.length) {
+            openMockModal(null);
+            shotQueue = rest; shotNo++;
+            readShots([shotQueue.shift()]);
+          }
+        });
+      }
+
+      // Initialize
+      loadState();
+      applyTheme();
+      buildCwRows();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
